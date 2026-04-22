@@ -1,7 +1,6 @@
 import json
 import os
 import subprocess
-import tempfile
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +10,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 PRESETS_FILE = Path(__file__).parent / "presets.json"
+CHARTS_DIR = Path(__file__).parent / "charts"
 
 
 # --- Preset model ---
@@ -151,7 +151,8 @@ def generate_chart(preset: Preset, history: dict[str, list[tuple[datetime, int]]
     ax.grid(True, alpha=0.3)
     plt.tight_layout()
 
-    out_path = Path(tempfile.mktemp(suffix=".png", prefix="dev-tally-"))
+    CHARTS_DIR.mkdir(exist_ok=True)
+    out_path = CHARTS_DIR / f"{preset.name}.png"
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
     return out_path
