@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "devtally"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["matplotlib"]
+
+[project.scripts]
+devtally = "main:main"
