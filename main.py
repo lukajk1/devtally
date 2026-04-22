@@ -163,22 +163,22 @@ def open_image(path: Path) -> None:
 
 # --- CLI ---
 
-def run_preset(preset: Preset) -> None:
-    print(f"\nAnalysing '{preset.name}' in {preset.directory} ...")
-    history = get_git_line_history(preset.directory)
+def run_preset(project: Preset) -> None:
+    print(f"\nAnalysing '{project.name}' in {project.directory} ...")
+    history = get_git_line_history(project.directory)
     if not history:
         print("No data found. Make sure the directory is a git repo with commits.")
         return
     n_commits = len(next(iter(history.values())))
     total = sum(v[-1][1] for v in history.values())
     print(f"  {n_commits} commits  |  {len(history)} extensions  |  {total:,} total lines")
-    chart_path = generate_chart(preset, history)
+    chart_path = generate_chart(project, history)
     print(f"  Chart saved to {chart_path}")
     open_image(chart_path)
 
 
-def create_preset() -> Optional[Preset]:
-    name = input("Preset name: ").strip()
+def create_project() -> Optional[Preset]:
+    name = input("Project name: ").strip()
     if not name:
         return None
     directory = input("Git repo directory: ").strip()
@@ -191,18 +191,27 @@ def create_preset() -> Optional[Preset]:
 def print_menu(presets: list[Preset]) -> None:
     W = 10
     print("\n" + "=" * 44)
-    print("  dev-tally")
+    print("  devtally")
     print("=" * 44)
-    print(f"  {'n:':{W}} new preset")
-    print(f"  {'-d x:':{W}} delete preset x")
-    print(f"  {'q:':{W}} quit")
+    print(f"  {'h:':{W}} command list")
     print()
     if presets:
-        print("  Presets:")
+        print("  Projects:")
         for i, p in enumerate(presets, 1):
             print(f"  {f'{i}:':{W}} {p.name}  —  {p.directory}")
     else:
-        print("  (No presets yet — type 'n' to add one.)")
+        print("  (No projects yet — type 'n' to add one.)")
+    print()
+
+
+def print_help() -> None:
+    W = 10
+    print("\n" + "=" * 44)
+    print("  devtally  —  commands")
+    print("=" * 44)
+    print(f"  {'n:':{W}} add project")
+    print(f"  {'-d x:':{W}} delete project x")
+    print(f"  {'q:':{W}} quit  (or Ctrl+C)")
     print()
 
 
@@ -216,13 +225,16 @@ def main() -> None:
         if response == "q":
             break
 
+        elif response == "h":
+            print_help()
+
         elif response == "n":
-            preset = create_preset()
-            if preset:
-                presets.append(preset)
+            project = create_project()
+            if project:
+                presets.append(project)
                 save_presets(presets)
-                print(f"Saved preset '{preset.name}'.")
-                run_preset(preset)
+                print(f"Added project '{project.name}'.")
+                run_preset(project)
 
         elif response.startswith("-d "):
             idx_str = response[3:].strip()
@@ -231,9 +243,9 @@ def main() -> None:
                 if 0 <= idx < len(presets):
                     removed = presets.pop(idx)
                     save_presets(presets)
-                    print(f"Deleted preset '{removed.name}'.")
+                    print(f"Removed project '{removed.name}'.")
                 else:
-                    print("Preset index out of range.")
+                    print("Project not found.")
             else:
                 print("Usage: -d <number>")
 
@@ -242,11 +254,15 @@ def main() -> None:
             if 0 <= idx < len(presets):
                 run_preset(presets[idx])
             else:
-                print("Preset index out of range.")
+                print("Project not found.")
 
         else:
-            print("Unknown command.")
+            print("Unknown command — type 'h' for help.")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print()  # clean newline after ^C
+
