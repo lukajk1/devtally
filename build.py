@@ -7,6 +7,7 @@ Usage:
 Output: dist/devtally.exe
 """
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -27,14 +28,18 @@ def main() -> None:
     cmd = [
         sys.executable, "-m", "PyInstaller",
         "--onedir",
+        "--noconfirm",
         "--console",
         "--name", "devtally",
         "--distpath", str(DIST),
         "--workpath", str(BUILD),
         "--specpath", str(BUILD),
-        "--add-data", f"{ROOT / 'presets.json'}{';'}.",
         str(ROOT / "main.py"),
     ]
+
+    if DIST.exists():
+        print("Removing dist/...")
+        shutil.rmtree(DIST)
 
     print("Running PyInstaller...")
     result = subprocess.run(cmd, cwd=ROOT)

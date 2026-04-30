@@ -9,9 +9,8 @@ from typing import Optional
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-# When frozen by PyInstaller, __file__ is inside a temp dir; use the exe's
-# own directory so presets and charts persist across runs.
-_BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+_BASE = Path(os.environ["APPDATA"]) / "devtally"
+_BASE.mkdir(parents=True, exist_ok=True)
 PRESETS_FILE = _BASE / "presets.json"
 CHARTS_DIR = _BASE / "charts"
 
