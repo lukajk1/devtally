@@ -9,8 +9,11 @@ from typing import Optional
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-PRESETS_FILE = Path(__file__).parent / "presets.json"
-CHARTS_DIR = Path(__file__).parent / "charts"
+# When frozen by PyInstaller, __file__ is inside a temp dir; use the exe's
+# own directory so presets and charts persist across runs.
+_BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+PRESETS_FILE = _BASE / "presets.json"
+CHARTS_DIR = _BASE / "charts"
 
 
 # --- Preset model ---
@@ -191,9 +194,7 @@ def create_project() -> Optional[Preset]:
 
 def print_menu(presets: list[Preset]) -> None:
     W = 10
-    print("\n" + "=" * 44)
-    print("  devtally")
-    print("=" * 44)
+    print("\n ░▒▓ devtally ▓▒░")
     print(f"  {'h:':{W}} command list")
     print()
     if presets:
@@ -207,9 +208,7 @@ def print_menu(presets: list[Preset]) -> None:
 
 def print_help() -> None:
     W = 10
-    print("\n" + "=" * 44)
-    print("  devtally  —  commands")
-    print("=" * 44)
+    print("\n ░▒▓ devtally — commands ▓▒░")
     print(f"  {'n:':{W}} add project")
     print(f"  {'-d x:':{W}} delete project x")
     print(f"  {'q:':{W}} quit  (or Ctrl+C)")

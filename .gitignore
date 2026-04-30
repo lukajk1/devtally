@@ -1,1 +1,5 @@
-charts/
+*
+!main.py
+!build.py
+!pyproject.toml
+!.gitignore
